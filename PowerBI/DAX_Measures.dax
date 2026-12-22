@@ -1,0 +1,280 @@
+// ============================================================================
+// E-Commerce Sales Analytics - Complete DAX Script (Power BI Desktop)
+// Note: Ensure tables & columns are renamed in Power Query to PascalCase:
+//   Customers, Products, Orders, OrderItems, Payments
+// ============================================================================
+
+
+// ============================================================================
+// 1. DEDICATED DATE TABLE (Modeling -> New Table)
+//    After creating, go to Table tools -> Mark as date table -> Select [Date].
+// ============================================================================
+Date =
+CALENDAR(DATE(2025, 1, 1), DATE(2025, 12, 31))
+
+// Add these Calculated Columns to the 'Date' table (Table tools -> New column):
+Year = YEAR('Date'[Date])
+
+Month Number = MONTH('Date'[Date])
+
+Month = FORMAT('Date'[Date], "MMM")
+
+Quarter = "Q" & FORMAT('Date'[Date], "Q")
+
+Year-Month = FORMAT('Date'[Date], "YYYY-MM")
+
+YearMonthSort = YEAR('Date'[Date]) * 100 + MONTH('Date'[Date])
+
+// IMPORTANT:
+// - Select 'Date'[Month] -> Column tools -> Sort by column -> Month Number.
+// - Select 'Date'[Year-Month] -> Column tools -> Sort by column -> YearMonthSort.
+
+
+// ============================================================================
+// 2. RECOMMENDED MEASURES TABLE
+//    Tip: Create a blank table named '_Measures' (Home -> Enter Data -> Load)
+//    to store all measures cleanly in one place, organized by Display Folder.
+// ============================================================================
+
+
+// ----------------------------------------------------------------------------
+// A. Core Sales & Profitability Measures
+// ----------------------------------------------------------------------------
+Total Orders =
+CALCULATE(
+    DISTINCTCOUNT(Orders[OrderID]),
+    Orders[OrderStatus] = "Delivered"
+)
+
+Gross Sales =
+CALCULATE(
+    SUM(OrderItems[LineRevenue]),
+    Orders[OrderStatus] = "Delivered",
+    OrderItems[IsReturned] = 0
+)
+
+// Alias for executives expecting "Total Revenue" label (identical to Gross Sales)
+Total Revenue = [Gross Sales]
+
+Pre-Discount Sales =
+CALCULATE(
+    SUMX(OrderItems, OrderItems[Quantity] * OrderItems[UnitPrice]),
+    Orders[OrderStatus] = "Delivered",
+    OrderItems[IsReturned] = 0
+)
+
+Total Discount =
+CALCULATE(
+    SUM(OrderItems[DiscountAmount]),
+    Orders[OrderStatus] = "Delivered",
+    OrderItems[IsReturned] = 0
+)
+
+Discount Rate % =
+DIVIDE([Total Discount], [Pre-Discount Sales], 0)
+
+Cost of Goods Sold =
+CALCULATE(
+    SUMX(OrderItems, OrderItems[Quantity] * RELATED(Products[UnitCost])),
+    Orders[OrderStatus] = "Delivered",
+    OrderItems[IsReturned] = 0
+)
+
+Gross Profit = [Gross Sales] - [Cost of Goods Sold]
+
+Gross Margin % =
+DIVIDE([Gross Profit], [Gross Sales], 0)
+
+Units Sold =
+CALCULATE(
+    SUM(OrderItems[Quantity]),
+    Orders[OrderStatus] = "Delivered",
+    OrderItems[IsReturned] = 0
+)
+
+Average Order Value =
+DIVIDE([Gross Sales], [Total Orders], 0)
+
+Shipping Revenue =
+CALCULATE(
+    SUM(Orders[ShippingFee]),
+    Orders[OrderStatus] = "Delivered"
+)
+
+Tax Collected =
+CALCULATE(
+    SUM(Orders[TaxAmount]),
+    Orders[OrderStatus] = "Delivered"
+)
+
+Billed Order Total =
+CALCULATE(
+    SUM(Orders[OrderTotal]),
+    Orders[OrderStatus] = "Delivered"
+)
+
+
+// ----------------------------------------------------------------------------
+// B. Time Intelligence Measures
+// ----------------------------------------------------------------------------
+Revenue Previous Month =
+CALCULATE(
+    [Gross Sales],
+    DATEADD('Date'[Date], -1, MONTH)
+)
+
+MoM Revenue Growth =
+[Gross Sales] - [Revenue Previous Month]
+
+MoM Revenue Growth % =
+DIVIDE([Gross Sales] - [Revenue Previous Month], [Revenue Previous Month], 0)
+
+YTD Revenue =
+TOTALYTD([Gross Sales], 'Date'[Date])
+
+
+// ----------------------------------------------------------------------------
+// C. Product & Discount Analysis Measures
+// ----------------------------------------------------------------------------
+Discounted Line Items % =
+DIVIDE(
+    CALCULATE(
+        COUNTROWS(OrderItems),
+        Orders[OrderStatus] = "Delivered",
+        OrderItems[IsReturned] = 0,
+        OrderItems[DiscountAmount] > 0
+    ),
+    CALCULATE(
+        COUNTROWS(OrderItems),
+        Orders[OrderStatus] = "Delivered",
+        OrderItems[IsReturned] = 0
+    ),
+    0
+)
+
+Product Revenue Share % =
+DIVIDE(
+    [Gross Sales],
+    CALCULATE([Gross Sales], ALL(Products)),
+    0
+)
+
+Product Rank =
+IF(
+    HASONEVALUE(Products[ProductName]),
+    RANKX(ALL(Products[ProductName]), [Gross Sales], , DESC, DENSE)
+)
+
+
+// ----------------------------------------------------------------------------
+// D. Customer Insights & Behaviour Measures
+// ----------------------------------------------------------------------------
+Total Customers =
+DISTINCTCOUNT(Customers[CustomerID])
+
+Active Customers =
+CALCULATE(
+    DISTINCTCOUNT(Orders[CustomerID]),
+    Orders[OrderStatus] = "Delivered"
+)
+
+Repeat Customers =
+SUMX(
+    VALUES(Customers[CustomerID]),
+    IF(
+        CALCULATE(
+            DISTINCTCOUNT(Orders[OrderID]),
+            Orders[OrderStatus] = "Delivered"
+        ) >= 2,
+        1,
+        0
+    )
+)
+
+Repeat Customer Rate % =
+DIVIDE([Repeat Customers], [Active Customers], 0)
+
+Orders per Active Customer =
+DIVIDE([Total Orders], [Active Customers], 0)
+
+Revenue per Active Customer =
+DIVIDE([Gross Sales], [Active Customers], 0)
+
+Customer Revenue Share % =
+DIVIDE(
+    [Gross Sales],
+    CALCULATE([Gross Sales], ALL(Customers)),
+    0
+)
+
+
+// ----------------------------------------------------------------------------
+// E. Regional, Operations & Payment Analysis Measures
+// ----------------------------------------------------------------------------
+All Orders =
+DISTINCTCOUNT(Orders[OrderID])
+
+Returned Orders =
+CALCULATE(
+    DISTINCTCOUNT(Orders[OrderID]),
+    Orders[OrderStatus] = "Returned"
+)
+
+Return Rate % =
+DIVIDE([Returned Orders], [All Orders], 0)
+
+Returned Revenue Lost =
+CALCULATE(
+    SUM(OrderItems[LineRevenue]),
+    Orders[OrderStatus] = "Returned"
+)
+
+Cancelled Orders =
+CALCULATE(
+    DISTINCTCOUNT(Orders[OrderID]),
+    Orders[OrderStatus] = "Cancelled"
+)
+
+Cancellation Rate % =
+DIVIDE([Cancelled Orders], [All Orders], 0)
+
+Collected Payments =
+CALCULATE(
+    SUM(Payments[AmountPaid]),
+    Payments[PaymentStatus] = "Paid"
+)
+
+// Uses SUMX over Payments + RELATED(Orders[OrderTotal]) so this measure works
+// accurately even when sliced by Payments[PaymentMethod] or Payments[PaymentStatus].
+Pending Payments =
+SUMX(
+    FILTER(Payments, Payments[PaymentStatus] = "Pending"),
+    RELATED(Orders[OrderTotal]) - Payments[AmountPaid]
+)
+
+Pending Payment Orders =
+CALCULATE(
+    DISTINCTCOUNT(Payments[OrderID]),
+    Payments[PaymentStatus] = "Pending"
+)
+
+Delivered Billed Total (Payment Grain) =
+SUMX(
+    FILTER(Payments, RELATED(Orders[OrderStatus]) = "Delivered"),
+    RELATED(Orders[OrderTotal])
+)
+
+Payment Collection Rate % =
+DIVIDE([Collected Payments], [Delivered Billed Total (Payment Grain)], 0)
+
+Refunded Amount =
+CALCULATE(
+    SUM(Payments[AmountPaid]),
+    Payments[PaymentStatus] = "Refunded"
+)
+
+Failed Payment Orders =
+CALCULATE(
+    DISTINCTCOUNT(Payments[OrderID]),
+    Payments[PaymentStatus] = "Failed"
+)

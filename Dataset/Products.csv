@@ -1,0 +1,41 @@
+ProductID,ProductName,Category,Brand,ListPrice,UnitCost
+P001,Wireless Mouse,Electronics,CoreFit,5825.96,2840.17
+P002,Bluetooth Speaker,Electronics,UrbanNest,2354.05,1228.49
+P003,USB-C Hub,Electronics,UrbanNest,6153.96,4601.03
+P004,Keyboard,Electronics,UrbanNest,5395.33,2641.2
+P005,Power Bank,Electronics,Nova,2123.01,1340.91
+P006,Webcam,Electronics,DailyEase,5137.96,3569.88
+P007,Headphones,Electronics,Nova,2138.88,1404.77
+P008,SSD Drive,Electronics,DailyEase,6876.5,3630.09
+P009,Mixer Grinder,Home & Kitchen,Techline,3193.2,1681.68
+P010,Air Fryer,Home & Kitchen,Techline,1098.45,652.46
+P011,Water Bottle,Home & Kitchen,Nova,7656.95,5062.15
+P012,Storage Set,Home & Kitchen,DailyEase,6620.64,4242.96
+P013,Desk Lamp,Home & Kitchen,Techline,892.44,506.86
+P014,Cookware Set,Home & Kitchen,Nova,5279.7,3650.23
+P015,Vacuum Cleaner,Home & Kitchen,UrbanNest,6018.12,4284.42
+P016,Bedsheet,Home & Kitchen,DailyEase,7725.8,5716.67
+P017,Running Shoes,Fashion,Techline,2645.17,1774.13
+P018,Backpack,Fashion,CoreFit,1630.36,956.34
+P019,Cotton T-Shirt,Fashion,UrbanNest,6375.02,4367.3
+P020,Jeans,Fashion,Aurelia,5559.35,2953.91
+P021,Wrist Watch,Fashion,Aurelia,1636.94,972.07
+P022,Hoodie,Fashion,Nova,6223.61,4561.01
+P023,Sunglasses,Fashion,Techline,2214.62,1084.34
+P024,Wallet,Fashion,Techline,3729.25,1864.09
+P025,Face Wash,Beauty,Vivid,2070.11,1303.69
+P026,Sunscreen,Beauty,CoreFit,1456.27,760.01
+P027,Hair Serum,Beauty,DailyEase,6772.72,4121.4
+P028,Moisturizer,Beauty,Pulse,3384.57,2637.25
+P029,Shampoo,Beauty,Nova,4682.83,2375.47
+P030,Perfume,Beauty,Pulse,7776.71,4089.4
+P031,Body Lotion,Beauty,UrbanNest,7169.3,4349.24
+P032,Lip Balm,Beauty,Vivid,3584.95,2361.65
+P033,Yoga Mat,Sports,Nova,4855.21,3744.94
+P034,Dumbbell Set,Sports,CoreFit,6185.49,3181.6
+P035,Cricket Bat,Sports,CoreFit,6962.67,4052.64
+P036,Football,Sports,CoreFit,4024.93,2479.83
+P037,Resistance Bands,Sports,UrbanNest,8751.62,6201.3
+P038,Cycling Helmet,Sports,Aurelia,7859.56,4476.28
+P039,Gym Gloves,Sports,Nova,1543.99,1094.31
+P040,Skipping Rope,Sports,UrbanNest,5469.71,3427.22
